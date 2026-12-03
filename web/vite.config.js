@@ -1,17 +1,22 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
+// Hosts used by cloud dev environments (Codespaces, Gitpod) so the
+// forwarded port works instead of returning "Blocked request".
+const DEV_HOSTS = ['.app.github.dev', '.github.dev', '.gitpod.io', '.preview.app.github.dev'];
+
 export default defineConfig({
   plugins: [react()],
   server: {
+    host: true, // bind 0.0.0.0 so port forwarding can reach it
     port: 5173,
-    proxy: {
-      // Optional convenience: /api on the dev server forwards to FastAPI.
-      '/api': {
-        target: process.env.VITE_API_URL || 'http://localhost:8000',
-        changeOrigin: true,
-      },
-    },
+    strictPort: true,
+    allowedHosts: [...DEV_HOSTS, 'localhost', '127.0.0.1'],
+  },
+  preview: {
+    host: true,
+    port: 4173,
+    allowedHosts: [...DEV_HOSTS, 'localhost', '127.0.0.1'],
   },
   build: {
     chunkSizeWarningLimit: 900,
