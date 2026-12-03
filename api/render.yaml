@@ -1,0 +1,24 @@
+# Render blueprint for the FastAPI service.
+# Dashboard -> New -> Blueprint -> point at this repo.
+services:
+  - type: web
+    name: certificatemaker-api
+    runtime: python
+    plan: free
+    rootDir: api
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: ENVIRONMENT
+        value: production
+      - key: CORS_ORIGINS
+        sync: false
+      - key: PUBLIC_SITE_URL
+        sync: false
+      - key: PYTHON_VERSION
+        value: 3.12.6

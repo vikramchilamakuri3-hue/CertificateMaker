@@ -1,0 +1,23 @@
+# dependencies
+node_modules/
+.pnp/
+# builds
+dist/
+build/
+# env files (never commit real keys)
+.env
+.env.local
+.env.*.local
+!.env.example
+# python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+# editor / os
+.DS_Store
+.vscode/
+.idea/
+# logs
+*.log
