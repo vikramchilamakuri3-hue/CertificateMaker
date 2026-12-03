@@ -317,11 +317,14 @@ async def upload_pdf(
     certificate = rows[0]
     path = f"{certificate.get('organization_id') or 'shared'}/{certificate.get('certificate_number')}.pdf"
 
-    url = await gateway.upload(
+    await gateway.upload(
         "generated-certificates", path, content, "application/pdf", token=user.token
     )
     await gateway.update(
         "certificates", {"pdf_storage_path": path}, token=user.token,
         filters={"id": f"eq.{certificate_id}"},
     )
-    return {"path": path, "url": url}
+    # generated-certificates is a private bucket, so hand back a short-lived
+    # signed URL rather than a public one that would 404.
+    signed = await gateway.signed_url("generated-certificates", path, token=user.token, expires_in=600)
+    return {"path": path, "url": signed, "private": True}
